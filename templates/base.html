@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f2eee5">
+    <title>{% block title %}Daftar tugas{% endblock %} — catat.</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23315c46'/%3E%3Cpath d='m9 16.5 5 5 10-11' fill='none' stroke='%23fbf9f4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'todos/app.css' %}">
+    <script src="{% static 'todos/app.js' %}" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Langsung ke konten</a>
+
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m4.5 12.5 4.6 4.5L19.5 6.5"/></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+        <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+        <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+        <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+        <symbol id="icon-pencil" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 3 3"/></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="m6.5 7 .8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10 11v5M14 11v5"/></symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    </svg>
+
+    <div class="shell">
+        <header class="masthead">
+            <a class="brand" href="{% url 'todo_list' %}" aria-label="catat. — kembali ke daftar tugas">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg class="icon"><use href="#icon-check"></use></svg>
+                </span>
+                <span>catat<span class="brand-dot">.</span></span>
+            </a>
+            <div class="masthead-meta">
+                <p class="today">{% now "l, j F Y" %}</p>
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="flashes" role="status" aria-live="polite">
+            {% for message in messages %}
+            <div class="flash flash--{{ message.tags|default:'info' }}">
+                <span>{{ message }}</span>
+                <button class="flash-close" type="button" aria-label="Tutup pesan">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <main id="main">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <span>catat. — daftar tugas harian</span>
+            <span>Dibuat dengan Django · {% now "Y" %}</span>
+        </footer>
+    </div>
+
+    <p class="sr-only" aria-live="polite" data-announcer></p>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

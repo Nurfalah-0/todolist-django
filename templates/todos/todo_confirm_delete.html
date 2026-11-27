@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Hapus tugas{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <a class="back-link" href="{% url 'todo_list' %}">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-left"></use></svg>
+        Kembali ke daftar
+    </a>
+
+    <div class="page-head">
+        <p class="eyebrow">Konfirmasi</p>
+        <h1>Hapus tugas ini<span class="danger-dot">?</span></h1>
+        <p class="lede">Tindakan ini permanen dan tidak bisa dibatalkan.</p>
+    </div>
+
+    <div class="danger-card">
+        <span class="danger-tag">Akan dihapus</span>
+        <p class="danger-title">{{ object.title }}</p>
+        {% if object.description %}
+        <p class="danger-desc">{{ object.description }}</p>
+        {% endif %}
+        <p class="danger-meta">
+            Dibuat {{ object.created_at|date:"j F Y" }}
+            · {% if object.is_completed %}Sudah selesai{% else %}Belum selesai{% endif %}
+        </p>
+    </div>
+
+    <form class="delete-actions" method="post">
+        {% csrf_token %}
+        <button class="btn btn--danger" type="submit">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trash"></use></svg>
+            Hapus permanen
+        </button>
+        <a class="btn btn--ghost" href="{% url 'todo_list' %}">Batal</a>
+    </form>
+</div>
+{% endblock %}

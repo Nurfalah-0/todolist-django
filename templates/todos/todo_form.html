@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <a class="back-link" href="{% url 'todo_list' %}">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-left"></use></svg>
+        Kembali ke daftar
+    </a>
+
+    <div class="page-head">
+        <p class="eyebrow">Detail tugas</p>
+        <h1>{{ title }}<span class="accent-dot">.</span></h1>
+        <p class="lede">
+            {% if object %}
+            Perbarui judul, catatan, atau status tugas ini.
+            {% else %}
+            Tulis intinya dulu; detail bisa ditambahkan kapan saja.
+            {% endif %}
+        </p>
+    </div>
+
+    <form class="sheet" method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+            {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="field{% if form.title.errors %} has-error{% endif %}">
+            <label for="{{ form.title.id_for_label }}">
+                {{ form.title.label }}
+                <span class="field-hint">Wajib</span>
+            </label>
+            {{ form.title }}
+            {% for error in form.title.errors %}
+            <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="field{% if form.description.errors %} has-error{% endif %}">
+            <label for="{{ form.description.id_for_label }}">
+                {{ form.description.label }}
+                <span class="field-hint">Opsional</span>
+            </label>
+            {{ form.description }}
+            {% for error in form.description.errors %}
+            <p class="field-error">{{ error }}</p>
+            {% endfor %}
+            <p class="field-help">Konteks singkat, tautan, atau langkah berikutnya.</p>
+        </div>
+
+        <label class="check-field" for="{{ form.is_completed.id_for_label }}">
+            {{ form.is_completed }}
+            <span>{{ form.is_completed.label }}</span>
+        </label>
+
+        <div class="form-actions">
+            <button class="btn btn--primary" type="submit">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg>
+                Simpan tugas
+            </button>
+            <a class="btn btn--ghost" href="{% url 'todo_list' %}">Batal</a>
+        </div>
+    </form>
+
+    {% if object %}
+    <div class="form-danger">
+        <span>Hapus tugas ini secara permanen dari daftar.</span>
+        <a class="link-danger" href="{% url 'todo_delete' object.id %}">Hapus tugas</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

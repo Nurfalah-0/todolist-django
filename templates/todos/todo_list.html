@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftar tugas{% endblock %}
+
+{% block content %}
+<div class="workspace">
+    <div class="workspace-main">
+        <div class="intro">
+            <p class="eyebrow">Daftar tugas</p>
+            <div class="intro-row">
+                <h1>Tugas<span class="accent-dot">.</span></h1>
+                <p class="intro-count">
+                    {% if counts.total %}
+                    <span data-active>{{ counts.active }}</span> belum selesai
+                    {% else %}
+                    Belum ada tugas
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="mobile-progress" aria-label="Progres seluruh tugas">
+            <div class="mobile-progress-row">
+                <span class="mobile-progress-label">Progres</span>
+                <span class="mobile-progress-meta">
+                    <span data-completed>{{ counts.completed }}</span> dari
+                    <span data-total>{{ counts.total }}</span> selesai
+                </span>
+            </div>
+            <div class="progress-track"
+                 role="progressbar"
+                 aria-label="Progres tugas selesai"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="{{ counts.percent }}"
+                 data-progress>
+                <span class="progress-bar" data-progress-bar style="width: {{ counts.percent }}%"></span>
+            </div>
+        </div>
+
+        <form class="composer" method="post" action="{% url 'todo_create' %}">
+            {% csrf_token %}
+            <label class="sr-only" for="{{ form.title.id_for_label }}">Judul tugas baru</label>
+            <div class="composer-row">
+                {{ form.title }}
+                <button class="btn btn--primary" type="submit">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg>
+                    Tambah
+                </button>
+            </div>
+            <div class="composer-foot">
+                <span class="composer-hint">Tekan <kbd>N</kbd> untuk menulis tugas baru</span>
+                <a class="composer-note" href="{% url 'todo_create' %}">
+                    Isi detail lengkap
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg>
+                </a>
+            </div>
+        </form>
+
+        {% if counts.total or query %}
+        <div class="toolbar">
+            <nav class="filters" aria-label="Filter tugas">
+                <a class="filter {% if status == 'all' %}is-active{% endif %}"
+                   href="{% url 'todo_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+                   {% if status == 'all' %}aria-current="page"{% endif %}>
+                    Semua <span class="filter-count" data-total>{{ counts.total }}</span>
+                </a>
+                <a class="filter {% if status == 'active' %}is-active{% endif %}"
+                   href="{% url 'todo_list' %}?status=active{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+                   {% if status == 'active' %}aria-current="page"{% endif %}>
+                    Aktif <span class="filter-count" data-active>{{ counts.active }}</span>
+                </a>
+                <a class="filter {% if status == 'done' %}is-active{% endif %}"
+                   href="{% url 'todo_list' %}?status=done{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+                   {% if status == 'done' %}aria-current="page"{% endif %}>
+                    Selesai <span class="filter-count" data-completed>{{ counts.completed }}</span>
+                </a>
+            </nav>
+
+            <form class="search" method="get" action="{% url 'todo_list' %}" role="search">
+                {% if status != 'all' %}
+                <input type="hidden" name="status" value="{{ status }}">
+                {% endif %}
+                <svg class="icon search-icon" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
+                <input class="search-input"
+                       id="search-input"
+                       type="search"
+                       name="q"
+                       value="{{ query }}"
+                       placeholder="Cari tugas"
+                       aria-label="Cari tugas"
+                       autocomplete="off">
+                {% if query %}
+                <a class="search-clear"
+                   href="{% url 'todo_list' %}{% if status != 'all' %}?status={{ status }}{% endif %}"
+                   aria-label="Bersihkan pencarian">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+                </a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if query %}
+        <p class="result-note"><strong>{{ page_obj.paginator.count }}</strong> hasil untuk “{{ query }}”</p>
+        {% endif %}
+        {% endif %}
+
+        {% if todos %}
+        <ul class="task-list" data-task-list>
+            {% for todo in todos %}
+            <li class="task {% if todo.is_completed %}is-done{% endif %}" data-title="{{ todo.title }}">
+                <form class="task-check-form"
+                      method="post"
+                      action="{% url 'todo_toggle' todo.id %}"
+                      data-toggle-form>
+                    {% csrf_token %}
+                    <button class="task-check"
+                            type="submit"
+                            aria-pressed="{% if todo.is_completed %}true{% else %}false{% endif %}"
+                            aria-label="{% if todo.is_completed %}Tandai belum selesai{% else %}Tandai selesai{% endif %}: {{ todo.title }}">
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg>
+                    </button>
+                </form>
+
+                <div class="task-body">
+                    <p class="task-title">{{ todo.title }}</p>
+                    {% if todo.description %}
+                    <p class="task-desc">{{ todo.description }}</p>
+                    {% endif %}
+                    <p class="task-meta">
+                        <time datetime="{{ todo.created_at|date:'c' }}">{{ todo.created_at|date:"j M Y" }}</time>
+                        <span class="task-state">Selesai</span>
+                    </p>
+                </div>
+
+                <div class="task-actions">
+                    <a class="icon-btn"
+                       href="{% url 'todo_update' todo.id %}"
+                       aria-label="Edit tugas: {{ todo.title }}">
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pencil"></use></svg>
+                    </a>
+                    <a class="icon-btn icon-btn--danger"
+                       href="{% url 'todo_delete' todo.id %}"
+                       aria-label="Hapus tugas: {{ todo.title }}">
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-trash"></use></svg>
+                    </a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div class="empty empty--compact" data-empty-dynamic hidden>
+            <h2>Daftar ini sudah kosong<span class="accent-dot">.</span></h2>
+            <p>Tugas yang tersisa mungkin ada di tampilan lain.</p>
+            <a class="btn btn--ghost" href="{% url 'todo_list' %}">Lihat semua tugas</a>
+        </div>
+        {% elif query %}
+        <div class="empty empty--compact">
+            <h2>Tidak ada yang cocok<span class="accent-dot">.</span></h2>
+            <p>Tidak ada hasil untuk “{{ query }}”. Coba kata kunci lain atau tampilkan semua tugas.</p>
+            <a class="btn btn--ghost" href="{% url 'todo_list' %}">Tampilkan semua tugas</a>
+        </div>
+        {% elif status == 'active' %}
+        <div class="empty empty--compact">
+            <h2>Tidak ada yang tertunda<span class="accent-dot">.</span></h2>
+            <p>Tidak ada tugas aktif saat ini. Tambahkan tugas baru kapan saja.</p>
+            <a class="btn btn--ghost" href="{% url 'todo_list' %}">Lihat semua tugas</a>
+        </div>
+        {% elif status == 'done' %}
+        <div class="empty empty--compact">
+            <h2>Belum ada yang selesai<span class="accent-dot">.</span></h2>
+            <p>Tandai tugas dengan lingkaran di sebelah kiri, lalu tugas itu akan muncul di sini.</p>
+            <a class="btn btn--ghost" href="{% url 'todo_list' %}">Lihat semua tugas</a>
+        </div>
+        {% else %}
+        <div class="empty">
+            <svg class="empty-art" viewBox="0 0 160 120" fill="none" aria-hidden="true" focusable="false">
+                <rect x="29.5" y="14.5" width="101" height="91" rx="9.5" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M48 42h47M48 58h63M48 74h30" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+                <circle cx="111" cy="39" r="15" fill="#315c46"/>
+                <path d="m104.5 39 4.5 4.5L117.5 34" stroke="#fbf9f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2>Belum ada tugas<span class="accent-dot">.</span></h2>
+            <p>Mulai dari satu hal kecil. Tulis di kolom atas, lalu tekan Enter.</p>
+            <label class="btn btn--ghost" for="{{ form.title.id_for_label }}">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg>
+                Tulis tugas pertama
+            </label>
+        </div>
+        {% endif %}
+
+        {% if is_paginated %}
+        <nav class="pagination" aria-label="Navigasi halaman">
+            <span class="page-info">Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>
+            <div class="page-links">
+                {% if page_obj.has_previous %}
+                <a class="page-btn"
+                   href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+                   rel="prev">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-left"></use></svg>
+                    <span>Sebelumnya</span>
+                </a>
+                {% else %}
+                <span class="page-btn is-disabled" aria-disabled="true">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-left"></use></svg>
+                    <span>Sebelumnya</span>
+                </span>
+                {% endif %}
+
+                {% if page_obj.has_next %}
+                <a class="page-btn"
+                   href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+                   rel="next">
+                    <span>Berikutnya</span>
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                </a>
+                {% else %}
+                <span class="page-btn is-disabled" aria-disabled="true">
+                    <span>Berikutnya</span>
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg>
+                </span>
+                {% endif %}
+            </div>
+        </nav>
+        {% endif %}
+    </div>
+
+    <aside class="workspace-aside" aria-label="Ringkasan tugas">
+        <section class="panel progress">
+            <p class="panel-label">Progres</p>
+            <p class="progress-figure">
+                <span data-percent>{{ counts.percent }}</span><span class="progress-unit">%</span>
+            </p>
+            <div class="progress-track"
+                 role="progressbar"
+                 aria-label="Progres tugas selesai"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="{{ counts.percent }}"
+                 data-progress>
+                <span class="progress-bar" data-progress-bar style="width: {{ counts.percent }}%"></span>
+            </div>
+            <p class="progress-caption">
+                <span data-completed>{{ counts.completed }}</span> dari <span data-total>{{ counts.total }}</span> tugas selesai
+            </p>
+            <dl class="stat-list">
+                <div>
+                    <dt>Menunggu</dt>
+                    <dd data-active>{{ counts.active }}</dd>
+                </div>
+                <div>
+                    <dt>Selesai</dt>
+                    <dd data-completed>{{ counts.completed }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        {% if counts.total %}
+        <section class="panel shortcuts">
+            <p class="panel-label">Pintasan</p>
+            <ul class="shortcut-list">
+                <li><span>Tugas baru</span><kbd>N</kbd></li>
+                <li><span>Cari tugas</span><kbd>/</kbd></li>
+                <li><span>Bersihkan pencarian</span><kbd>Esc</kbd></li>
+            </ul>
+        </section>
+        {% endif %}
+
+        <p class="aside-note">Angka progres mencakup semua tugas, bukan hanya halaman ini.</p>
+    </aside>
+</div>
+{% endblock %}
